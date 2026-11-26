@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StepWorld — 여권별 비자·워홀·안전·가이드·채용</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-soft: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --ok-bg: #ecfdf5;
+      --ok-text: #047857;
+      --ok-border: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-text: #b45309;
+      --warn-border: #fde68a;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      background: var(--surface-muted);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 2px;
+    }
+
+    .pill-btn {
+      border: 0;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .pill-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .age-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 10px;
+      font-size: 13px;
+    }
+
+    .age-box input {
+      width: 68px;
+      border: 0;
+      background: transparent;
+      font-weight: 700;
+      text-align: right;
+      outline: none;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+      display: grid;
+      gap: 28px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+    }
+
+    .hero h1 {
+      margin: 8px 0 6px;
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .filter-row {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .search-input {
+      flex: 1 1 240px;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 14px;
+    }
+
+    .tab-btn {
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .tab-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .country-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .country-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .country-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .country-code {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .country-name {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .country-sub {
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .badge-neutral {
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+      border-color: var(--border);
+    }
+
+    .meta-list {
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--bg);
+    }
+
+    .meta-label { color: var(--ink-soft); }
+    .meta-val { font-weight: 700; text-align: right; }
+
+    .btn-primary {
+      width: 100%;
+      height: 38px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .jobs-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .job-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .job-title {
+      margin: 2px 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .job-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .apply-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--ink);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .apply-btn.applied {
+      background: var(--ok-text);
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      background: var(--surface);
+      padding: 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 700;
+    }
+
+    .info-box {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 13px;
+    }
+
+    .info-box h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .info-box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .review-form {
+      display: grid;
+      gap: 8px;
+    }
+
+    .review-form input, .review-form select {
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+    }
+
+    .review-card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .disclaimer {
+      font-size: 12px;
+      color: var(--ink-soft);
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">SW</span>
+        <span>StepWorld</span>
+      </div>
+
+      <div class="controls">
+        <div class="pill-group" role="group" aria-label="여권 선택">
+          <button type="button" class="pill-btn active" data-passport="KR">KR 한국</button>
+          <button type="button" class="pill-btn" data-passport="CN">CN 중국</button>
+          <button type="button" class="pill-btn" data-passport="US">US 미국</button>
+        </div>
+
+        <label class="age-box" for="birthYearInput">
+          <span>출생연도</span>
+          <input id="birthYearInput" type="number" min="1960" max="2020" value="1998" />
+          <span id="ageDisplay">(만 28세)</span>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card hero">
+      <span class="eyebrow" id="heroBadge">대한민국 여권 기준 · 8개국 가이드</span>
+      <h1>비자·워홀 조건부터 안전 이슈, 낮·밤 즐길 거리와 채용까지 한눈에</h1>
+      <p>여권과 출생연도를 바꾸면 워킹홀리데이 연령 적합 여부와 비자 안내가 즉시 갱신됩니다.</p>
+
+      <div class="filter-row">
+        <input id="searchInput" class="search-input" type="search" placeholder="국가 또는 도시 검색 (예: 호주, 일본, 방콕, 런던)" />
+        <button type="button" class="tab-btn active" data-filter="all">전체 8개국</button>
+        <button type="button" class="tab-btn" data-filter="whv">워홀·청년비자 가능</button>
+        <button type="button" class="tab-btn" data-filter="free">무비자 단기체류</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2 class="section-title" id="countryCountTitle">국가별 비자 · 체류 요약</h2>
+      </div>
+      <div id="countryGrid" class="grid"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2 class="section-title">추천 해외 채용 공고</h2>
+        <select id="jobCountrySelect" aria-label="채용 국가 필터" style="height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--border);background:#fff;font-size:13px;">
+          <option value="all">전체 국가</option>
+        </select>
+      </div>
+      <div id="jobsList" class="jobs-list"></div>
+    </section>
+
+    <footer class="disclaimer">
+      안내: 비자 수수료, 쿼터, 무비자 체류 기간 및 현지 안전·주류 규정은 국가 정책에 따라 수시로 변동될 수 있으므로 출국·신청 전 공식 기관 공지를 반드시 확인하세요.
+    </footer>
+  </main>
+
+  <aside id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true">
+    <div id="drawerPanel" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-head">
+        <div>
+          <h3 id="drawerTitle" style="margin:0;font-size:19px;font-weight:800;"></h3>
+          <div id="drawerSub" style="font-size:12px;color:var(--ink-soft);"></div>
+        </div>
+        <button type="button" id="closeDrawerBtn" class="close-btn" aria-label="닫기">✕</button>
+      </div>
+      <div id="drawerBody" style="display:grid;gap:14px;"></div>
+    </div>
+  </aside>
+
+  <script>
+    const CURRENT_YEAR = 2026;
+    const PASSPORT_NAMES = { KR: '대한민국', CN: '중국', US: '미국' };
+
+    const COUNTRIES = [
+      {
+        id: 'au', code: 'AU', name: '호주', cities: '시드니 · 멜버른', emergency: '000', drinkAge: 18,
+        day: ['본다이 비치 해안 산책', '멜버른 스페셜티 카페 투어'],
+        night: ['서리힐스 칵테일 바', '달링하버 라운지'],
+        nightTip: '만 18세 이상 입장 가능하며 신분증 지참 및 RSA 음주 규정이 엄격합니다.',
+        safety: ['식품·동식물 검역 미신고 반입 시 벌금·비자 취소 주의', '자외선 차단 및 심야 대중교통 이동 주의'],
+        rules: {
+          KR: { whv: true, visaName: 'Subclass 417', minAge: 18, maxAge: 30, freeEntry: false, travelText: 'ETA 전자허가 필요', workVisa: 'SID / TSS 482', steps: ['ImmiAccount 생성', '온라인 417 신청 및 잔고증명 제출', '신체검사 후 승인 확인'] },
+          CN: { whv: true, visaName: 'Subclass 462', minAge: 18, maxAge: 30, freeEntry: false, travelText: '방문비자 600 필요', workVisa: 'SID / 186', steps: ['사전 추첨(Ballot) 등록', '당첨 후 462 비자 접수', '학력·영어·신체검사 제출'] },
+          US: { whv: true, visaName: 'Subclass 462', minAge: 18, maxAge: 30, freeEntry: false, travelText: 'ETA 전자허가 필요', workVisa: 'SID / TSS', steps: ['ImmiAccount 온라인 신청', '학력·경비 증빙 첨부', '온라인 승인 통지 수령'] }
+        }
+      },
+      {
+        id: 'jp', code: 'JP', name: '일본', cities: '도쿄 · 오사카', emergency: '110 / 119', drinkAge: 20,
+        day: ['시부야·오모테산도 투어', '오사카 도톤보리 미식'],
+        night: ['신주쿠 골든가이 바', '신사이바시 라운지'],
+        nightTip: '만 20세 이상 음주 가능. 호객꾼 따라가지 말고 가격표·자릿세(오토시)를 확인하세요.',
+        safety: ['유흥가 호객 바가지요금 주의', '일부 소규모 매장은 현금 결제 위주'],
+        rules: {
+          KR: { whv: true, visaName: '워킹홀리데이 (H-1)', minAge: 18, maxAge: 30, freeEntry: true, travelText: '무비자 (90일)', workVisa: '기술·인문지식·국제업무', steps: ['대사관 지정 대리신청기관 접수', '이유서·계획서·잔고증명 제출', '비자 발급 후 출국'] },
+          CN: { whv: false, visaName: '협정 미체결', minAge: 0, maxAge: 0, freeEntry: false, travelText: '단기체류 비자 필요', workVisa: '기술·인문지식·국제업무', steps: ['현지 기업 내정 확보', '재류자격인정증명서(COE) 발급', '관할 공관 비자 신청'] },
+          US: { whv: false, visaName: '협정 미체결', minAge: 0, maxAge: 0, freeEntry: true, travelText: '무비자 (90일)', workVisa: '기술·인문지식·국제업무', steps: ['스폰서 기업 내정 확보', 'COE 수령 후 영사관 접수', '비자 발급'] }
+        }
+      },
+      {
+        id: 'ca', code: 'CA', name: '캐나다', cities: '밴쿠버 · 토론토', emergency: '911', drinkAge: 19,
+        day: ['밴쿠버 스탠리 파크', '토론토 디스틸러리 디스트릭트'],
+        night: ['킹 웨스트 라운지', '개스타운 크래프트 펍'],
+        nightTip: '주별 법적 음주 연령(BC·ON 만 19세, QC 만 18세)과 공공장소 음주 규정을 지키세요.',
+        safety: ['기상 악화·적설 시 도로 통제 확인', '외국인 의료비 부담이 크므로 체류 기간 보험 권장'],
+        rules: {
+          KR: { whv: true, visaName: 'IEC Working Holiday', minAge: 18, maxAge: 35, freeEntry: false, travelText: 'eTA 전자허가 필요', workVisa: 'LMIA / 오픈워크퍼밋', steps: ['IRCC 풀 등록 및 초청장(ITA) 수령', '서류 업로드 및 수수료 결제', '생체정보 등록 후 승인'] },
+          CN: { whv: false, visaName: '협정 미체결', minAge: 0, maxAge: 0, freeEntry: false, travelText: '방문비자 (TRV) 필요', workVisa: 'LMIA Work Permit', steps: ['고용주 LMIA 승인 확보', 'IRCC 온라인 워크퍼밋 신청', '생체정보 등록'] },
+          US: { whv: true, visaName: 'IEC (RO 경유)', minAge: 18, maxAge: 35, freeEntry: true, travelText: '무비자 (6개월)', workVisa: 'CUSMA Work Permit', steps: ['지정 인정기관(RO) 후원 확보', 'IRCC 온라인 신청', '승인 후 입국'] }
+        }
+      },
+      {
+        id: 'de', code: 'DE', name: '독일', cities: '베를린 · 뮌헨', emergency: '110 / 112', drinkAge: 18,
+        day: ['베를린 박물관 섬', '뮌헨 영국 정원'],
+        night: ['크로이츠베르크 클럽', '뮌헨 칵테일 바'],
+        nightTip: '클럽 입장 기준이 까다로울 수 있으며 음료 방치와 소지품 분실에 주의하세요.',
+        safety: ['철도·대중교통 파업·지연 수시 확인', '역·광장·클럽 주변 소매치기 주의'],
+        rules: {
+          KR: { whv: true, visaName: '독일 워킹홀리데이', minAge: 18, maxAge: 30, freeEntry: true, travelText: '무비자 (90일)', workVisa: 'EU 블루카드 / 기회카드', steps: ['대사관 예약 또는 현지 외국인청 접수', '여권·보험·잔고증명 제출', '비자 또는 거주허가 발급'] },
+          CN: { whv: false, visaName: '협정 미체결', minAge: 0, maxAge: 0, freeEntry: false, travelText: '솅겐 비자 필요', workVisa: 'EU Blue Card', steps: ['학력·자격 요건 확인', '비자센터 예약 및 지문 등록', '심사 후 발급'] },
+          US: { whv: false, visaName: '현지 거주·취업허가', minAge: 0, maxAge: 0, freeEntry: true, travelText: '무비자 (90일)', workVisa: 'EU Blue Card / 현지전환', steps: ['입국 후 주소지 등록', '고용계약 등 서류로 현지 신청', '거주·취업허가 수령'] }
+        }
+      },
+      {
+        id: 'th', code: 'TH', name: '태국', cities: '방콕 · 치앙마이 · 푸켓', emergency: '191 / 1669', drinkAge: 20,
+        day: ['짜오프라야강 사원·카페 투어', '치앙마이 올드타운 미식'],
+        night: ['통로·에까마이 라운지', '푸켓 비치 클럽 라운지'],
+        nightTip: '만 20세 이상 입장. 정식 허가 업소를 이용하고 타인이 건네는 음료·물품은 거절하세요.',
+        safety: ['관광지 소매치기 및 택시·툭툭 요금 협의 주의', '주류 판매 시간대 및 심야 영업 규정 확인'],
+        rules: {
+          KR: { whv: false, visaName: '워홀 협정 미체결', minAge: 0, maxAge: 0, freeEntry: true, travelText: '무비자 단기체류 가능', workVisa: 'Non-B + Work Permit', steps: ['체류 목적(단기·장기·취업) 확정', '최신 입국/전자비자 요건 확인', '취업 시 고용주 워크퍼밋 진행'] },
+          CN: { whv: false, visaName: '협정 미체결', minAge: 0, maxAge: 0, freeEntry: true, travelText: '무비자 체류 요건 확인', workVisa: 'Non-B + Work Permit', steps: ['최신 입국 규정 확인', '왕복 항공권·숙소 증빙 준비', '근로 시 워크퍼밋 발급'] },
+          US: { whv: false, visaName: '협정 미체결', minAge: 0, maxAge: 0, freeEntry: true, travelText: '무비자 단기체류 가능', workVisa: 'Non-B / Work Permit', steps: ['입국 목적 확인', '취업 시 스폰서 기업 비자·워크퍼밋 진행', '체류 등록 확인'] }
+        }
+      },
+      {
+        id: 'vn', code: 'VN', name: '베트남', cities: '호치민 · 하노이 · 다낭', emergency: '113 / 115', drinkAge: 18,
+        day: ['호치민 1군 카페·역사 탐방', '다낭·호이안 해변 투어'],
+        night: ['1군·타오디엔 루프탑 바', '한강변 라운지 & 바'],
+        nightTip: '만 18세 이상 음주 가능. 심야에는 검증된 호출 앱을 이용하고 귀중품을 분산 보관하세요.',
+        safety: ['도로변 오토바이 날치기·소매치기 주의', '체류 기간 초과 벌금 엄격 · 근로 시 워크퍼밋 필수'],
+        rules: {
+          KR: { whv: false, visaName: '워홀 협정 미체결', minAge: 0, maxAge: 0, freeEntry: true, travelText: '무비자 단기체류 가능', workVisa: 'LD / DN Work Permit', steps: ['체류 일수 초과 시 e-Visa 확인', '취업 시 학력/경력 증빙 준비', '워크퍼밋·임시거주증(TRC) 진행'] },
+          CN: { whv: false, visaName: '협정 미체결', minAge: 0, maxAge: 0, freeEntry: false, travelText: '전자비자(e-Visa) 필요', workVisa: 'LD / Work Permit', steps: ['공식 e-Visa 포털 신청', '승인서 출력 후 입국', '근로 시 워크퍼밋 진행'] },
+          US: { whv: false, visaName: '협정 미체결', minAge: 0, maxAge: 0, freeEntry: false, travelText: '전자비자(e-Visa) 필요', workVisa: 'LD / Work Permit', steps: ['공식 e-Visa 온라인 신청', '승인 서류 지참 후 입국', '취업 시 워크퍼밋 진행'] }
+        }
+      },
+      {
+        id: 'ph', code: 'PH', name: '필리핀', cities: '마닐라 · 세부 · 보라카이', emergency: '911', drinkAge: 18,
+        day: ['세부·보라카이 호핑 & 다이빙', '마닐라 BGC 카페·갤러리'],
+        night: ['BGC 루프탑 바 & 라운지', '세부 IT파크 주변 라운지'],
+        nightTip: '만 18세 이상 입장. 계산서 금액을 즉시 확인하고 심야에는 호출 앱·호텔 연계 차량을 이용하세요.',
+        safety: ['야간 낯선 골목·외곽 이동 자제', '스콜·태풍 시즌 페리/보트 운항 공지 확인'],
+        rules: {
+          KR: { whv: false, visaName: '워홀 협정 미체결', minAge: 0, maxAge: 0, freeEntry: true, travelText: '무비자 단기체류 가능', workVisa: '9G Work Visa / AEP', steps: ['유효 여권 및 출국 항공권 준비', '장기 체류 시 이민국 연장 확인', '취업 시 AEP·9G 비자 진행'] },
+          CN: { whv: false, visaName: '협정 미체결', minAge: 0, maxAge: 0, freeEntry: false, travelText: '사전 비자 요건 확인', workVisa: '9G Work Visa / AEP', steps: ['관할 공관 최신 방문비자 규정 확인', '구비 서류 제출 및 심사', '근로 시 AEP·9G 진행'] },
+          US: { whv: false, visaName: '협정 미체결', minAge: 0, maxAge: 0, freeEntry: true, travelText: '무비자 단기체류 가능', workVisa: '9G Work Visa / AEP', steps: ['유효 여권 및 출국 항공권 준비', '장기 체류/취업 시 이민국·노동부 절차 확인', '비자 발급'] }
+        }
+      },
+      {
+        id: 'uk', code: 'UK', name: '영국', cities: '런던 · 에든버러 · 맨체스터', emergency: '999', drinkAge: 18,
+        day: ['런던 사우스뱅크·박물관 산책', '에든버러 구시가지 탐방'],
+        night: ['소호·쇼디치 칵테일 바 & 펍', '에든버러 위스키 바'],
+        nightTip: '만 18세 이상 음주 가능. 대중교통 막차 시간을 미리 확인하고 심야 귀가에 유의하세요.',
+        safety: ['입국 전 국적별 ETA 전자허가 적용 여부 확인', '런던 번화가·역 주변 스마트폰 날치기 주의'],
+        rules: {
+          KR: { whv: true, visaName: 'YMS (Youth Mobility)', minAge: 18, maxAge: 30, freeEntry: false, travelText: 'ETA 확인 필요', workVisa: 'Skilled Worker Visa', steps: ['YMS 신청/추첨 일정 확인', 'GOV.UK 신청 및 수수료·IHS 결제', '생체정보 등록 후 승인'] },
+          CN: { whv: false, visaName: 'YMS 대상국 아님', minAge: 0, maxAge: 0, freeEntry: false, travelText: '방문비자 필요', workVisa: 'Skilled Worker Visa', steps: ['스폰서 잡오퍼 또는 입학 허가 확보', 'GOV.UK 온라인 신청', '비자센터 생체정보 등록'] },
+          US: { whv: false, visaName: 'YMS 대상국 아님', minAge: 0, maxAge: 0, freeEntry: false, travelText: 'ETA 확인 필요', workVisa: 'Skilled Worker Visa', steps: ['스폰서 잡오퍼 확보', 'GOV.UK 온라인 신청', '생체정보 등록 후 심사'] }
+        }
+      }
+    ];
+
+    const JOBS = [
+      { id: 'j1', countryId: 'au', company: 'Atlassian Sydney', title: '프론트엔드 엔지니어 (비자 스폰서십)', location: '호주 시드니', salary: '연 1.2억 원~', badge: 'D-9' },
+      { id: 'j2', countryId: 'jp', company: 'Rakuten Group', title: '글로벌 프로덕트 매니저 (영어 트랙)', location: '일본 도쿄', salary: '연 6,500만 원~', badge: 'D-5' },
+      { id: 'j3', countryId: 'ca', company: 'Shopify Vancouver', title: '커머스 데이터 애널리스트', location: '캐나다 밴쿠버', salary: '연 9,200만 원~', badge: 'D-14' },
+      { id: 'j4', countryId: 'de', company: 'Zalando Berlin', title: 'UI/UX 프로덕트 디자이너', location: '독일 베를린', salary: '연 9,800만 원~', badge: 'D-11' },
+      { id: 'j5', countryId: 'th', company: 'Agoda Bangkok', title: '글로벌 파트너십 어소시에이트', location: '태국 방콕', salary: '연 4,800만 원~', badge: 'D-7' },
+      { id: 'j6', countryId: 'vn', company: 'VNG Ho Chi Minh', title: '플랫폼 프로덕트 오너', location: '베트남 호치민', salary: '연 4,400만 원~', badge: 'D-12' },
+      { id: 'j7', countryId: 'ph', company: 'GCash Manila', title: '모바일 서비스 리스크 애널리스트', location: '필리핀 마닐라 BGC', salary: '연 3,900만 원~', badge: 'D-8' },
+      { id: 'j8', countryId: 'uk', company: 'Monzo Bank London', title: '백엔드 엔지니어', location: '영국 런던', salary: '연 9,600만 원~', badge: 'D-10' }
+    ];
+
+    const state = {
+      passport: 'KR',
+      birthYear: 1998,
+      filter: 'all',
+      query: '',
+      jobCountry: 'all',
+      appliedJobs: new Set(),
+      selectedCountryId: null,
+      reviewsByCountry: {
+        jp: [{ category: '안전', text: '도심 유흥가 호객꾼 피하고 메뉴판 확인하니 훨씬 안심됐어요.' }],
+        th: [{ category: '이동', text: '방콕·치앙마이 이동은 호출 앱을 쓰는 편이 요금 면에서 편했습니다.' }]
+      }
+    };
+
+    const $ = (sel) => document.querySelector(sel);
+
+    function getAge() {
+      const n = Number(state.birthYear);
+      if (!n || n < 1950 || n > CURRENT_YEAR) return null;
+      return CURRENT_YEAR - n;
+    }
+
+    function evaluateWhv(rule, age) {
+      if (!rule.whv) {
+        return { eligible: false, label: '협정 미체결', note: '취업/학업 등 대안 경로 확인' };
+      }
+      if (age !== null && age > rule.maxAge) {
+        return { eligible: false, label: `만 ${rule.maxAge}세 초과`, note: '일반 취업비자 경로 권장' };
+      }
+      if (age !== null && age < rule.minAge) {
+        return { eligible: false, label: `만 ${rule.minAge}세 미만`, note: '신청 연령 기준 미도달' };
+      }
+      return {
+        eligible: true,
+        label: `신청 가능 (${rule.minAge}-${rule.maxAge}세)`,
+        note: age === rule.maxAge ? '상한 연령 해당 · 일정 확인 권장' : '연령 기준 충족'
+      };
+    }
+
+    function renderHeader() {
+      const age = getAge();
+      $('#ageDisplay').textContent = age !== null ? `(만 ${age}세)` : '(연도 확인)';
+      $('#heroBadge').textContent = `${PASSPORT_NAMES[state.passport]} 여권 기준 · 8개국 가이드`;
+      document.querySelectorAll('[data-passport]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.passport === state.passport);
+      });
+      document.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.filter === state.filter);
+      });
+    }
+
+    function renderCountries() {
+      const age = getAge();
+      const q = state.query.trim().toLowerCase();
+      const grid = $('#countryGrid');
+      grid.innerHTML = '';
+
+      const matches = COUNTRIES.filter((c) => {
+        const rule = c.rules[state.passport];
+        const whv = evaluateWhv(rule, age);
+        const textMatch = !q || c.name.toLowerCase().includes(q) || c.cities.toLowerCase().includes(q) || c.code.toLowerCase().includes(q);
+        if (!textMatch) return false;
+        if (state.filter === 'whv') return whv.eligible;
+        if (state.filter === 'free') return rule.freeEntry;
+        return true;
+      });
+
+      $('#countryCountTitle').textContent = `국가별 비자 · 체류 요약 (${matches.length}개국)`;
+
+      if (matches.length === 0) {
+        grid.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;">조건에 맞는 국가가 없습니다. 검색어나 필터를 초기화해 보세요.</div>';
+        return;
+      }
+
+      matches.forEach((c) => {
+        const rule = c.rules[state.passport];
+        const whv = evaluateWhv(rule, age);
+        const card = document.createElement('article');
+        card.className = 'country-card';
+
+        const top = document.createElement('div');
+        top.className = 'country-top';
+
+        const left = document.createElement('div');
+        left.style.display = 'flex';
+        left.style.alignItems = 'center';
+        left.style.gap = '10px';
+
+        const codeEl = document.createElement('div');
+        codeEl.className = 'country-code';
+        codeEl.textContent = c.code;
+
+        const nameWrap = document.createElement('div');
+        const h3 = document.createElement('h3');
+        h3.className = 'country-name';
+        h3.textContent = c.name;
+        const sub = document.createElement('div');
+        sub.className = 'country-sub';
+        sub.textContent = c.cities;
+        nameWrap.append(h3, sub);
+        left.append(codeEl, nameWrap);
+
+        const badge = document.createElement('span');
+        badge.className = `badge ${whv.eligible ? 'badge-ok' : 'badge-neutral'}`;
+        badge.textContent = whv.label;
+
+        top.append(left, badge);
+
+        const meta = document.createElement('div');
+        meta.className = 'meta-list';
+        [
+          ['단기 입국', rule.travelText],
+          ['워홀·청년비자', rule.visaName],
+          ['취업 비자', rule.workVisa],
+          ['비고', whv.note]
+        ].forEach(([label, val]) => {
+          const row = document.createElement('div');
+          row.className = 'meta-row';
+          const l = document.createElement('span');
+          l.className = 'meta-label';
+          l.textContent = label;
+          const v = document.createElement('span');
+          v.className = 'meta-val';
+          v.textContent = val;
+          row.append(l, v);
+          meta.appendChild(row);
+        });
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-primary';
+        btn.textContent = '절차 · 안전 · 낮/밤 가이드 보기';
+        btn.addEventListener('click', () => openDrawer(c.id));
+
+        card.append(top, meta, btn);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderJobOptions() {
+      const sel = $('#jobCountrySelect');
+      COUNTRIES.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.name;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderJobs() {
+      const list = $('#jobsList');
+      list.innerHTML = '';
+      const filtered = JOBS.filter((j) => state.jobCountry === 'all' || j.countryId === state.jobCountry);
+
+      filtered.forEach((job) => {
+        const item = document.createElement('div');
+        item.className = 'job-item';
+
+        const info = document.createElement('div');
+        const topLine = document.createElement('div');
+        topLine.className = 'job-meta';
+        topLine.textContent = `${job.company} · ${job.badge}`;
+
+        const title = document.createElement('div');
+        title.className = 'job-title';
+        title.textContent = job.title;
+
+        const subLine = document.createElement('div');
+        subLine.className = 'job-meta';
+        subLine.textContent = `${job.location} · ${job.salary}`;
+
+        info.append(topLine, title, subLine);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const applied = state.appliedJobs.has(job.id);
+        btn.className = `apply-btn ${applied ? 'applied' : ''}`;
+        btn.textContent = applied ? '지원 완료' : '간편 지원';
+        btn.addEventListener('click', () => {
+          if (state.appliedJobs.has(job.id)) state.appliedJobs.delete(job.id);
+          else state.appliedJobs.add(job.id);
+          renderJobs();
+        });
+
+        item.append(info, btn);
+        list.appendChild(item);
+      });
+    }
+
+    function openDrawer(countryId) {
+      const c = COUNTRIES.find((item) => item.id === countryId);
+      if (!c) return;
+      state.selectedCountryId = countryId;
+
+      const rule = c.rules[state.passport];
+      $('#drawerTitle').textContent = `${c.name} (${c.code})`;
+      $('#drawerSub').textContent = `${PASSPORT_NAMES[state.passport]} 여권 · 긴급 ${c.emergency} · 법적 음주 만 ${c.drinkAge}세`;
+
+      const body = $('#drawerBody');
+      body.innerHTML = '';
+
+      const stepsBox = document.createElement('div');
+      stepsBox.className = 'info-box';
+      stepsBox.innerHTML = `<h4>주요 비자·체류 절차 (${rule.visaName})</h4>`;
+      const ulSteps = document.createElement('ul');
+      rule.steps.forEach((s) => {
+        const li = document.createElement('li');
+        li.textContent = s;
+        ulSteps.appendChild(li);
+      });
+      stepsBox.appendChild(ulSteps);
+
+      const safetyBox = document.createElement('div');
+      safetyBox.className = 'info-box';
+      safetyBox.innerHTML = '<h4>안전 · 주의사항</h4>';
+      const ulSafety = document.createElement('ul');
+      c.safety.forEach((s) => {
+        const li = document.createElement('li');
+        li.textContent = s;
+        ulSafety.appendChild(li);
+      });
+      safetyBox.appendChild(ulSafety);
+
+      const playBox = document.createElement('div');
+      playBox.className = 'info-box';
+      playBox.innerHTML = '<h4>낮 · 밤 즐길 거리</h4>';
+      const ulPlay = document.createElement('ul');
+      [...c.day.map((d) => `낮: ${d}`), ...c.night.map((n) => `밤: ${n}`), `수칙: ${c.nightTip}`].forEach((p) => {
+        const li = document.createElement('li');
+        li.textContent = p;
+        ulPlay.appendChild(li);
+      });
+      playBox.appendChild(ulPlay);
+
+      const reviewBox = document.createElement('div');
+      reviewBox.className = 'info-box';
+      reviewBox.innerHTML = '<h4>현장 메모 남기기</h4>';
+
+      const form = document.createElement('form');
+      form.className = 'review-form';
+
+      const catSelect = document.createElement('select');
+      ['안전', '비자', '이동', '낮/밤'].forEach((cat) => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        catSelect.appendChild(opt);
+      });
+
+      const textInput = document.createElement('input');
+      textInput.type = 'text';
+      textInput.placeholder = '현지 체감 메모를 입력하세요';
+
+      const submitBtn = document.createElement('button');
+      submitBtn.type = 'submit';
+      submitBtn.className = 'btn-primary';
+      submitBtn.textContent = '메모 추가';
+
+      form.append(catSelect, textInput, submitBtn);
+      reviewBox.appendChild(form);
+
+      const listWrap = document.createElement('div');
+      const renderDrawerReviews = () => {
+        listWrap.innerHTML = '';
+        const items = state.reviewsByCountry[c.id] || [];
+        items.forEach((item) => {
+          const rc = document.createElement('div');
+          rc.className = 'review-card';
+          const tag = document.createElement('strong');
+          tag.textContent = `[${item.category}] `;
+          const span = document.createElement('span');
+          span.textContent = item.text;
+          rc.append(tag, span);
+          listWrap.appendChild(rc);
+        });
+      };
+      renderDrawerReviews();
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = textInput.value.trim();
+        if (!val) return;
+        if (!state.reviewsByCountry[c.id]) state.reviewsByCountry[c.id] = [];
+        state.reviewsByCountry[c.id].unshift({ category: catSelect.value, text: val });
+        textInput.value = '';
+        renderDrawerReviews();
+      });
+
+      reviewBox.appendChild(listWrap);
+      body.append(stepsBox, safetyBox, playBox, reviewBox);
+
+      const backdrop = $('#drawerBackdrop');
+      backdrop.classList.add('open');
+      backdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeDrawer() {
+      const backdrop = $('#drawerBackdrop');
+      backdrop.classList.remove('open');
+      backdrop.setAttribute('aria-hidden', 'true');
+      state.selectedCountryId = null;
+    }
+
+    document.querySelectorAll('[data-passport]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.passport = btn.dataset.passport;
+        renderHeader();
+        renderCountries();
+        if (state.selectedCountryId) openDrawer(state.selectedCountryId);
+      });
+    });
+
+    document.querySelectorAll('[data-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.dataset.filter;
+        renderHeader();
+        renderCountries();
+      });
+    });
+
+    $('#birthYearInput').addEventListener('input', (e) => {
+      state.birthYear = e.target.value;
+      renderHeader();
+      renderCountries();
+    });
+
+    $('#searchInput').addEventListener('input', (e) => {
+      state.query = e.target.value;
+      renderCountries();
+    });
+
+    $('#jobCountrySelect').addEventListener('change', (e) => {
+      state.jobCountry = e.target.value;
+      renderJobs();
+    });
+
+    $('#closeDrawerBtn').addEventListener('click', closeDrawer);
+    $('#drawerBackdrop').addEventListener('click', (e) => {
+      if (e.target === $('#drawerBackdrop')) closeDrawer();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDrawer();
+    });
+
+    renderHeader();
+    renderCountries();
+    renderJobOptions();
+    renderJobs();
+  </script>
+</body>
+</html>
